@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bankids</title>
+<meta name="claude:search" content="Prototipo de banca móvil para niños de un programa escolar de reciclaje: muestra el ahorro ganado al llevar PET, latas, cartón, papel, tetrapak y aceite usado a un acopio, el impacto ambiental, metas de ahorro, el reto entre escuelas, lecciones y los Objetivos de Desarrollo Sostenible a los que contribuye. Incluye un modo de centro de acopio para pesar entregas y enviar depósitos. Usa los colores de los ODS sobre azul marino.">
+<meta name="theme-color" content="#19486A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion for children, everyday tool for the acopio operator: bright, friendly, clear
+   IDEA   a kids' bank app inside a school recycling program by Fundación Green Carson; the 17 SDG colours as its signature stripe
+   PICTURE the balance card with a stepped growth chart; a plant that grows with kilos; the schools' challenge as bars
+   COLOUR navy SDG 17 #19486A dominant, SDG yellow #FCC30B support, SDG orange #FD6925 for money in; other SDG colours tag materials and lessons
+   TYPE   Baloo 2 for figures and titles, Nunito for text
+   LAYOUT laptop: phone app left, acopio desk right; phone: one view at a time, sticky tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f7,#081520);--card:light-dark(#ffffff,#0f2231);--soft:light-dark(#f1f6fa,#14293a);--ink:light-dark(#10222f,#e6eef5);--mut:light-dark(#4d6273,#a3b6c6);--line:light-dark(#d8e2ea,#223a4d);--n:#19486A;--n2:#00689D;--y:#FCC30B;--o:#FD6925;--od:light-dark(#c94a10,#ff8a52);--g:#3F7E44}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.num{font-family:"Baloo 2",Nunito,sans-serif;letter-spacing:-.01em;line-height:1.1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px max(3vw,16px);padding-top:max(10px,env(safe-area-inset-top));background:#fff;color:#10222f}
+.logo{height:92px;width:auto;display:block}
+.bk{padding-left:18px;border-left:2px solid #e3e9ee}
+.gc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:#fff;color:#10222f;border:2px solid #e3e9ee;border-radius:20px;padding:12px 14px}
+.gc img{height:64px;width:auto}.gc b{font:800 17px/1.2 "Baloo 2",sans-serif;color:#19486A;display:block}.gc span{font-size:14px;color:#4d6273}
+.bk{display:grid;gap:4px;line-height:1.1}
+.wm{height:66px;width:auto;display:block}.wm text{font-family:"Baloo 2",Nunito,sans-serif}
+.lwm .wm{height:auto;width:100%;max-width:280px;margin:0 auto}.bk b{font:800 26px/1 "Baloo 2",sans-serif;color:var(--n)}.bk small{font-size:13px;color:#4d6273}
+.seg{display:flex;background:#e8eef3;border-radius:99px;padding:4px}
+.seg button{border:0;background:none;color:#19486A;padding:8px 14px;border-radius:99px;font-weight:800;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--n);color:#fff}
+.note{font-size:13px;color:#4d6273;margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note button{border:1px solid #c5d2dc;background:none;color:#19486A;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700}
+.ods{display:grid;grid-template-columns:repeat(17,1fr);height:8px}
+.stage{display:grid;gap:24px;padding:20px max(3vw,16px) 32px;max-width:1240px;margin:0 auto;align-items:start}
+@media(min-width:1000px){.stage{grid-template-columns:420px minmax(0,1fr)}}
+@media(max-width:999px){body[data-v=nino] #aco,body[data-v=acopio] #kid{display:none}.stage{padding:0}}
+.phone{background:var(--card);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:1000px){.phone{border-radius:34px;border:8px solid #0c2233;height:min(880px,calc(100vh - 110px));min-height:640px;box-shadow:0 18px 40px rgba(10,40,70,.18)}.scr{overflow-y:auto}}
+@media(max-width:999px){.phone{min-height:calc(100vh - 80px)}.tabs{position:sticky;bottom:0;padding-bottom:env(safe-area-inset-bottom)}}
+.sb{display:flex;justify-content:space-between;padding:8px 22px 2px;font-size:13px;font-weight:800;background:var(--n);color:#fff}
+.hd{display:flex;align-items:center;gap:12px;padding:10px 18px 14px;background:var(--n);color:#fff}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 20px "Baloo 2";color:#fff;flex:none;border:3px solid rgba(255,255,255,.7)}
+.hd .who{flex:1}.hd b{font:800 20px/1.1 "Baloo 2"}.hd small{display:block;opacity:.85;font-size:13px}
+.hd select{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:8px;font-size:16px}
+.hd select option{color:#000}
+.scr{flex:1;padding:16px 16px 24px;display:grid;gap:16px;align-content:start}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:8px 2px 10px;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:800;color:var(--mut);min-height:58px}
+.tabs svg{width:24px;height:24px}
+.tabs button[aria-current=true]{color:var(--n2)}
+.bal{background:linear-gradient(160deg,var(--n),var(--n2));color:#fff;padding:18px 18px 12px;margin:-16px -16px 0;border-radius:0 0 28px 28px}
+.bal .row{display:flex;justify-content:space-between;gap:8px;font-size:14px;opacity:.92;flex-wrap:wrap}
+.big{font-size:clamp(40px,12vw,52px);font-weight:800;margin:4px 0 2px;white-space:nowrap}
+.fig{position:relative;height:120px;margin:8px -4px 0}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pend{background:rgba(252,195,11,.18);border:1px dashed var(--y);border-radius:12px;padding:8px 10px;font-size:14px;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.soft{background:var(--soft);border-color:transparent}
+h2{font-size:28px;margin:0}h3{font-size:21px;margin:0 0 6px}
+.imp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.imp .card{padding:12px 14px;border-top:5px solid var(--c)}.imp .num{font-size:26px;font-weight:800;white-space:nowrap}.imp small{color:var(--mut);font-size:13px;display:block}
+.lvl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--g);border-radius:99px}
+.bar.y i{background:var(--y)}
+.mut{color:var(--mut);font-size:14px}
+.mv{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mv:last-child{border:0}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft)}.ic svg{width:24px;height:24px}
+.amt{font:800 18px "Baloo 2";color:var(--od);white-space:nowrap;text-align:right}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--y);color:#3a2c00}
+.chip{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.code{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+.qr{width:150px;height:150px;color:#0c2233;border-radius:12px;background:#fff}
+.k{font:800 22px "Baloo 2";white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mut);font-weight:700}td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mat{display:flex;align-items:center;gap:8px}.mat svg{width:22px;height:22px;flex:none}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 120px 56px;gap:8px;align-items:center;padding:4px 0}
+.sim span{text-align:right;white-space:nowrap}
+input[type=range]{accent-color:var(--n2);width:100%;height:32px}
+.res{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:10px;border-top:2px solid var(--line)}
+.res .big{font-size:40px;color:var(--od)}
+.btn{border:0;border-radius:14px;padding:10px 16px;font-weight:800;min-height:44px;background:var(--n);color:#fff}
+.btn.y{background:var(--y);color:#3a2c00}.btn.c{background:var(--o);color:#fff}.btn.o{background:none;border:2px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.meta h3{display:flex;justify-content:space-between;gap:8px}
+.fld{display:grid;gap:4px;font-size:14px;font-weight:700}
+.fld input,.fld select{font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);width:100%}
+.frm{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:end}
+.ls{border-left:6px solid var(--c)}
+.ls p{margin:4px 0 8px}
+.ops{display:grid;gap:6px}.ops button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:44px;font-weight:700}
+.ops button.ok{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,var(--card))}.ops button.no{border-color:var(--o)}
+.bdg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bdg .card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px}
+.off{opacity:.45}.bdg b{display:block;font-size:15px;line-height:1.2}.bdg small{color:var(--mut);font-size:13px}
+.odsg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.odsg div{border-radius:10px;padding:8px;min-height:84px;display:grid;align-content:space-between;font-size:12px;font-weight:800;line-height:1.15}
+.odsg b{font:800 24px/1 "Baloo 2"}
+.rk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:6px 0}
+.rk .bar{grid-column:1/-1;height:10px}.rk.me b{color:var(--n2)}
+.desk{display:grid;gap:16px}
+.desk>header h2{font-size:clamp(30px,4vw,42px)}
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:12px}
+.two{display:grid;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+@media(max-width:999px){.desk{padding:18px 16px 32px}}
+.kg{width:100%;font-size:16px;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);text-align:right}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--y) 22%,var(--card))}
+.chk input{width:22px;height:22px;accent-color:var(--n)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;background:var(--n);color:#fff;border-radius:16px;padding:12px 16px}
+.tot .big{font-size:44px;margin:0}
+.split{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:15px}
+details summary{cursor:pointer;font-weight:800;padding:6px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#0c2233;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;transition:.25s;z-index:9;max-width:90vw}
+#toast.on{transform:translate(-50%,0);opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}.leaf{animation:none!important}}
+.leaf{transform-origin:50% 100%;animation:sway 4s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(3deg)}}
+.login{position:fixed;inset:0;z-index:20;background:var(--n);display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.lbox{width:100%;max-width:360px;background:var(--card);border-radius:22px;padding:22px 20px;display:grid;gap:12px;text-align:center}
+.lbox .logo{height:110px;margin:0 auto;border-radius:12px}
+.lbox input{text-align:center;font-size:20px}
+#lp{letter-spacing:.3em}
+.lmsg{margin:0;min-height:1.3em;font-size:14px;color:#c0392b;font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:600px){.note span{display:none}.note{margin-left:0}.logo{height:64px}.bk{padding-left:12px}.wm{height:48px}.bk b{font-size:22px}.seg button{padding:8px 10px}table{font-size:13px}td,th{padding:6px 3px}.code{grid-template-columns:120px minmax(0,1fr)}.qr{width:120px;height:120px}.sim{grid-template-columns:minmax(0,1fr) 96px 50px}.odsg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body data-v="nino">
+<header class="top">
+  <img class="logo" src="logo-green-carson.png" alt="Green Carson Company &amp; Foundation">
+  <div class="bk"><svg class="wm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 170" role="img" aria-label="Bankids"><rect x="2" y="2" width="396" height="166" rx="22" fill="#19486A"/><rect x="24" y="20" width="50" height="34" rx="8" fill="#FCC30B"/><path d="M24 37H74M41 20V54M57 20V54" stroke="#BF8B2E" stroke-width="2.5" fill="none"/><path d="M362.42 16A22 22 0 0 1 369.55 17.34L366.83 24.78A14.08 14.08 0 0 0 362.27 23.92Z" fill="#E5243B"/><path d="M370.34 17.64A22 22 0 0 1 376.51 21.46L371.28 27.41A14.08 14.08 0 0 0 367.34 24.97Z" fill="#DDA63A"/><path d="M377.13 22.03A22 22 0 0 1 381.5 27.82L374.48 31.48A14.08 14.08 0 0 0 371.68 27.78Z" fill="#4C9F38"/><path d="M381.88 28.57A22 22 0 0 1 383.86 35.55L375.99 36.43A14.08 14.08 0 0 0 374.72 31.97Z" fill="#C5192D"/><path d="M383.94 36.39A22 22 0 0 1 383.27 43.61L375.61 41.59A14.08 14.08 0 0 0 376.04 36.97Z" fill="#FF3A21"/><path d="M383.04 44.43A22 22 0 0 1 379.81 50.92L373.4 46.27A14.08 14.08 0 0 0 375.47 42.11Z" fill="#26BDE2"/><path d="M379.3 51.59A22 22 0 0 1 373.94 56.48L369.64 49.83A14.08 14.08 0 0 0 373.07 46.7Z" fill="#FCC30B"/><path d="M373.22 56.92A22 22 0 0 1 366.46 59.54L364.85 51.79A14.08 14.08 0 0 0 369.18 50.11Z" fill="#A21942"/><path d="M365.63 59.7A22 22 0 0 1 358.37 59.7L359.68 51.89A14.08 14.08 0 0 0 364.32 51.89Z" fill="#FD6925"/><path d="M357.54 59.54A22 22 0 0 1 350.78 56.92L354.82 50.11A14.08 14.08 0 0 0 359.15 51.79Z" fill="#DD1367"/><path d="M350.06 56.48A22 22 0 0 1 344.7 51.59L350.93 46.7A14.08 14.08 0 0 0 354.36 49.83Z" fill="#FD9D24"/><path d="M344.19 50.92A22 22 0 0 1 340.96 44.43L348.53 42.11A14.08 14.08 0 0 0 350.6 46.27Z" fill="#BF8B2E"/><path d="M340.73 43.61A22 22 0 0 1 340.06 36.39L347.96 36.97A14.08 14.08 0 0 0 348.39 41.59Z" fill="#3F7E44"/><path d="M340.14 35.55A22 22 0 0 1 342.12 28.57L349.28 31.97A14.08 14.08 0 0 0 348.01 36.43Z" fill="#0A97D9"/><path d="M342.5 27.82A22 22 0 0 1 346.87 22.03L352.32 27.78A14.08 14.08 0 0 0 349.52 31.48Z" fill="#56C02B"/><path d="M347.49 21.46A22 22 0 0 1 353.66 17.64L356.66 24.97A14.08 14.08 0 0 0 352.72 27.41Z" fill="#00689D"/><path d="M354.45 17.34A22 22 0 0 1 361.58 16L361.73 23.92A14.08 14.08 0 0 0 357.17 24.78Z" fill="#19486A"/><circle cx="362" cy="38" r="12.32" fill="#FCC30B"/><path d="M0 0Q6.82 -4.4 13.64 0Q6.82 4.4 0 0Z" fill="#4C9F38" transform="translate(356.28 42.4) rotate(-45)"/><text x="24" y="134" font-family="'Baloo 2', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif" font-weight="800" font-size="94" textLength="348" lengthAdjust="spacingAndGlyphs"><tspan fill="#FCC30B">B</tspan><tspan fill="#FD6925">a</tspan><tspan fill="#FF3A21">n</tspan><tspan fill="#DD1367">k</tspan><tspan fill="#26BDE2">i</tspan><tspan fill="#56C02B">d</tspan><tspan fill="#DDA63A">s</tspan></text><rect x="24" y="146" width="21.11" height="9" fill="#E5243B"/><rect x="44.71" y="146" width="21.11" height="9" fill="#DDA63A"/><rect x="65.41" y="146" width="21.11" height="9" fill="#4C9F38"/><rect x="86.12" y="146" width="21.11" height="9" fill="#C5192D"/><rect x="106.82" y="146" width="21.11" height="9" fill="#FF3A21"/><rect x="127.53" y="146" width="21.11" height="9" fill="#26BDE2"/><rect x="148.24" y="146" width="21.11" height="9" fill="#FCC30B"/><rect x="168.94" y="146" width="21.11" height="9" fill="#A21942"/><rect x="189.65" y="146" width="21.11" height="9" fill="#FD6925"/><rect x="210.35" y="146" width="21.11" height="9" fill="#DD1367"/><rect x="231.06" y="146" width="21.11" height="9" fill="#FD9D24"/><rect x="251.76" y="146" width="21.11" height="9" fill="#BF8B2E"/><rect x="272.47" y="146" width="21.11" height="9" fill="#3F7E44"/><rect x="293.18" y="146" width="21.11" height="9" fill="#0A97D9"/><rect x="313.88" y="146" width="21.11" height="9" fill="#56C02B"/><rect x="334.59" y="146" width="21.11" height="9" fill="#00689D"/><rect x="355.29" y="146" width="21.11" height="9" fill="#FFFFFF"/></svg>
+<small>Un programa de Fundación Green Carson</small></div>
+  <div class="seg" role="group" aria-label="Vista"><button id="vNino" data-a="view" data-v="nino">App del niño</button><button id="vAco" data-a="view" data-v="acopio">Centro de acopio</button></div>
+  <div class="note" id="note"><span>Prototipo con datos de ejemplo guardados en este navegador</span><button data-a="reset">Reiniciar demo</button></div>
+</header>
+<div class="ods" id="ods" aria-hidden="true"></div>
+<main class="stage">
+  <section id="kid" class="phone" aria-label="App del niño">
+    <div class="sb"><span>9:41</span><span>Bankids</span><span>100 %</span></div>
+    <div class="hd" id="hd"></div>
+    <div class="scr" id="scr"></div>
+    <nav class="tabs" id="tabs"></nav>
+  </section>
+  <section id="aco" class="desk" aria-label="Centro de acopio"></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<section class="login" id="login" hidden>
+  <form class="lbox" id="lform" autocomplete="off">
+    <img class="logo" src="logo-green-carson.png" alt="Green Carson Company &amp; Foundation">
+    <div class="lwm"><svg class="wm lw" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 170" role="img" aria-label="Bankids"><rect x="2" y="2" width="396" height="166" rx="22" fill="#19486A"/><rect x="24" y="20" width="50" height="34" rx="8" fill="#FCC30B"/><path d="M24 37H74M41 20V54M57 20V54" stroke="#BF8B2E" stroke-width="2.5" fill="none"/><path d="M362.42 16A22 22 0 0 1 369.55 17.34L366.83 24.78A14.08 14.08 0 0 0 362.27 23.92Z" fill="#E5243B"/><path d="M370.34 17.64A22 22 0 0 1 376.51 21.46L371.28 27.41A14.08 14.08 0 0 0 367.34 24.97Z" fill="#DDA63A"/><path d="M377.13 22.03A22 22 0 0 1 381.5 27.82L374.48 31.48A14.08 14.08 0 0 0 371.68 27.78Z" fill="#4C9F38"/><path d="M381.88 28.57A22 22 0 0 1 383.86 35.55L375.99 36.43A14.08 14.08 0 0 0 374.72 31.97Z" fill="#C5192D"/><path d="M383.94 36.39A22 22 0 0 1 383.27 43.61L375.61 41.59A14.08 14.08 0 0 0 376.04 36.97Z" fill="#FF3A21"/><path d="M383.04 44.43A22 22 0 0 1 379.81 50.92L373.4 46.27A14.08 14.08 0 0 0 375.47 42.11Z" fill="#26BDE2"/><path d="M379.3 51.59A22 22 0 0 1 373.94 56.48L369.64 49.83A14.08 14.08 0 0 0 373.07 46.7Z" fill="#FCC30B"/><path d="M373.22 56.92A22 22 0 0 1 366.46 59.54L364.85 51.79A14.08 14.08 0 0 0 369.18 50.11Z" fill="#A21942"/><path d="M365.63 59.7A22 22 0 0 1 358.37 59.7L359.68 51.89A14.08 14.08 0 0 0 364.32 51.89Z" fill="#FD6925"/><path d="M357.54 59.54A22 22 0 0 1 350.78 56.92L354.82 50.11A14.08 14.08 0 0 0 359.15 51.79Z" fill="#DD1367"/><path d="M350.06 56.48A22 22 0 0 1 344.7 51.59L350.93 46.7A14.08 14.08 0 0 0 354.36 49.83Z" fill="#FD9D24"/><path d="M344.19 50.92A22 22 0 0 1 340.96 44.43L348.53 42.11A14.08 14.08 0 0 0 350.6 46.27Z" fill="#BF8B2E"/><path d="M340.73 43.61A22 22 0 0 1 340.06 36.39L347.96 36.97A14.08 14.08 0 0 0 348.39 41.59Z" fill="#3F7E44"/><path d="M340.14 35.55A22 22 0 0 1 342.12 28.57L349.28 31.97A14.08 14.08 0 0 0 348.01 36.43Z" fill="#0A97D9"/><path d="M342.5 27.82A22 22 0 0 1 346.87 22.03L352.32 27.78A14.08 14.08 0 0 0 349.52 31.48Z" fill="#56C02B"/><path d="M347.49 21.46A22 22 0 0 1 353.66 17.64L356.66 24.97A14.08 14.08 0 0 0 352.72 27.41Z" fill="#00689D"/><path d="M354.45 17.34A22 22 0 0 1 361.58 16L361.73 23.92A14.08 14.08 0 0 0 357.17 24.78Z" fill="#19486A"/><circle cx="362" cy="38" r="12.32" fill="#FCC30B"/><path d="M0 0Q6.82 -4.4 13.64 0Q6.82 4.4 0 0Z" fill="#4C9F38" transform="translate(356.28 42.4) rotate(-45)"/><text x="24" y="134" font-family="'Baloo 2', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif" font-weight="800" font-size="94" textLength="348" lengthAdjust="spacingAndGlyphs"><tspan fill="#FCC30B">B</tspan><tspan fill="#FD6925">a</tspan><tspan fill="#FF3A21">n</tspan><tspan fill="#DD1367">k</tspan><tspan fill="#26BDE2">i</tspan><tspan fill="#56C02B">d</tspan><tspan fill="#DDA63A">s</tspan></text><rect x="24" y="146" width="21.11" height="9" fill="#E5243B"/><rect x="44.71" y="146" width="21.11" height="9" fill="#DDA63A"/><rect x="65.41" y="146" width="21.11" height="9" fill="#4C9F38"/><rect x="86.12" y="146" width="21.11" height="9" fill="#C5192D"/><rect x="106.82" y="146" width="21.11" height="9" fill="#FF3A21"/><rect x="127.53" y="146" width="21.11" height="9" fill="#26BDE2"/><rect x="148.24" y="146" width="21.11" height="9" fill="#FCC30B"/><rect x="168.94" y="146" width="21.11" height="9" fill="#A21942"/><rect x="189.65" y="146" width="21.11" height="9" fill="#FD6925"/><rect x="210.35" y="146" width="21.11" height="9" fill="#DD1367"/><rect x="231.06" y="146" width="21.11" height="9" fill="#FD9D24"/><rect x="251.76" y="146" width="21.11" height="9" fill="#BF8B2E"/><rect x="272.47" y="146" width="21.11" height="9" fill="#3F7E44"/><rect x="293.18" y="146" width="21.11" height="9" fill="#0A97D9"/><rect x="313.88" y="146" width="21.11" height="9" fill="#56C02B"/><rect x="334.59" y="146" width="21.11" height="9" fill="#00689D"/><rect x="355.29" y="146" width="21.11" height="9" fill="#FFFFFF"/></svg>
+</div>
+    <h2 id="ltit">Entra a Bankids</h2>
+    <p class="mut" id="lnota" style="margin:0"></p>
+    <label class="fld" id="lcod">Tu código<input id="lc" autocapitalize="characters" placeholder="BK-0001"></label>
+    <label class="fld">PIN<input id="lp" type="password" inputmode="numeric" maxlength="8"></label>
+    <button class="btn" id="lbtn">Entrar</button>
+    <button type="button" class="btn o" id="lcancel" data-a="lcancel"></button>
+    <p class="lmsg" id="lmsg" role="status"></p>
+  </form>
+</section>
+<script>
+{
+const ODS={1:'#E5243B',2:'#DDA63A',3:'#4C9F38',4:'#C5192D',5:'#FF3A21',6:'#26BDE2',7:'#FCC30B',8:'#A21942',9:'#FD6925',10:'#DD1367',11:'#FD9D24',12:'#BF8B2E',13:'#3F7E44',14:'#0A97D9',15:'#56C02B',16:'#00689D',17:'#19486A'};
+const ODSN={4:'Educación de calidad',6:'Agua limpia y saneamiento',8:'Trabajo decente y crecimiento económico',12:'Producción y consumo responsables',13:'Acción por el clima',14:'Vida submarina',15:'Vida de ecosistemas terrestres',17:'Alianzas para lograr los objetivos'};
+const dark=n=>[2,6,7,11,15].includes(+n);
+const chip=n=>`<span class="chip" style="background:${ODS[n]};color:${dark(n)?'#0c1b26':'#fff'}">ODS ${n}</span>`;
+const MATS=[
+ {id:'pet',n:'PET (botellas)',u:'kg',p:5,co2:1.5,agua:17,col:ODS[14],d:'M10 2h4v3l2 3v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8l2-3z'},
+ {id:'alu',n:'Aluminio (latas)',u:'kg',p:20,co2:9,agua:0,col:ODS[9],d:'M7 4h10l1 2v13l-1 2H7l-1-2V6zM6 8h12M6 17h12'},
+ {id:'carton',n:'Cartón',u:'kg',p:2,co2:.9,agua:26,col:ODS[12],d:'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9'},
+ {id:'papel',n:'Papel',u:'kg',p:2.5,co2:.9,agua:26,col:ODS[15],d:'M6 2h9l4 4v16H6zM9 10h7M9 14h7M9 18h5'},
+ {id:'tetra',n:'Tetrapak',u:'kg',p:1.5,co2:.5,agua:10,col:ODS[7],d:'M7 7l2-5h6l2 5v15H7zM7 7h10'},
+ {id:'aceite',n:'Aceite de cocina usado',u:'L',p:6,co2:2.5,agua:1000,col:ODS[6],d:'M12 2c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12z'}];
+const KID=.7;
+const SCH=[{id:'s1',n:'Primaria Benito Juárez',al:480,base:2350},{id:'s2',n:'Escuela Rosario Castellanos',al:350,base:2010},{id:'s3',n:'Primaria Sor Juana Inés',al:520,base:2240}];
+const LEVELS=[['Semilla',0],['Brote',25],['Arbolito',75],['Árbol',150],['Bosque',300]];
+const LESS=[
+ {id:'l1',o:12,t:'Separar es la mitad del trabajo',x:'El material limpio y seco vale más. Si el cartón llega mojado o con comida, la recicladora no lo quiere.',q:'¿Qué pasa si el cartón llega mojado o con comida?',a:['Vale lo mismo','Vale menos o no se recibe','Vale el doble'],k:1},
+ {id:'l2',o:14,t:'Botellas fuera del mar',x:'Mucho del plástico que se tira termina en ríos y mares. Cada botella que llevas al acopio ya no llega ahí. Aplastada ocupa menos lugar.',q:'¿Por qué aplastamos las botellas de PET?',a:['Para que quepan más en la bolsa','Porque así pesan más','Para romperlas'],k:0},
+ {id:'l3',o:13,t:'La lata que vuelve',x:'El aluminio se recicla una y otra vez. Hacer una lata con aluminio reciclado gasta cerca de 95 % menos energía que hacerla nueva.',q:'¿Cuánta energía se ahorra al reciclar aluminio?',a:['Casi nada','La mitad','Casi toda, cerca del 95 %'],k:2},
+ {id:'l7',o:6,t:'Una gota de aceite en el drenaje',x:'El aceite de cocina tirado al fregadero ensucia mucha agua y tapa las tuberías. Guárdalo frío en una botella con tapa y llévalo al acopio.',q:'¿Qué hacemos con el aceite de cocina usado?',a:['Tirarlo al fregadero','Guardarlo en una botella y llevarlo al acopio','Echarlo a la tierra'],k:1},
+ {id:'l4',o:8,t:'Ahorrar es pagarle a tu yo del futuro',x:'Poquito y seguido se vuelve mucho. Lo que guardas hoy es para algo que quieres mañana.',q:'Si guardas $20 cada semana, ¿cuánto juntas en 10 semanas?',a:['$30','$200','$2,000'],k:1},
+ {id:'l5',o:8,t:'¿Qué es el interés?',x:'Cuando tu dinero está en la cooperativa, te pagan un poquito cada mes por guardarlo. Ese pago se llama rendimiento o interés.',q:'Si tu cuenta da interés, tu dinero guardado…',a:['crece un poco cada mes','se queda igual siempre','se hace más chico'],k:0},
+ {id:'l6',o:12,t:'¿Lo necesito o lo quiero?',x:'Una necesidad es algo que te hace falta. Un deseo es algo que te gustaría tener. Primero las necesidades, luego las metas.',q:'¿Cuál es una necesidad?',a:['Un videojuego nuevo','Útiles para la escuela','Dulces'],k:1}];
+const BADGES=[
+ ['Primer depósito','Llevaste material al acopio',k=>k.nDep>=1],
+ ['10 kg reciclados','Ya separas como experto',k=>k.kg>=10],
+ ['50 kg reciclados','Medio camino a 100',k=>k.kg>=50],
+ ['Cazador de latas','2 kg de aluminio',k=>k.by.alu>=2],
+ ['Guardián del agua','Llevaste aceite usado',k=>k.by.aceite>0],
+ ['Mi propia cuenta','Abriste tu cuenta',k=>!!k.x.cta],
+ ['Constante','4 semanas seguidas',k=>k.racha>=4],
+ ['Sabio verde','3 lecciones aprobadas',k=>Object.keys(k.x.quiz).length>=3]];
+const MYODS=[[4,k=>Object.keys(k.x.quiz).length>=1],[6,k=>k.by.aceite>0],[8,k=>k.saldo>0],[12,k=>k.kg>=10],[13,k=>k.co2>=20],[14,k=>k.by.pet>=5],[15,k=>k.by.papel+k.by.carton>=10],[17,k=>true]];
+const KEY='bankids-demo-v2',TASA=5,META_CTA=100;
+// Pega aquí la URL de la aplicación web de Apps Script (la que termina en /exec), ENTRE las comillas.
+// Si se deja vacía, la app funciona como demostración con datos de ejemplo.
+const API = 'https://script.google.com/macros/s/AKfycbx_m02DXMy06XPKDjp4JEWgWP1m-300ZWZnMQpeXJfjKhthx-NR-6YuM1_3YjSr_9wU/exec';
+const REAL=!!API;
+const K_COD='bk-cod',K_PIN='bk-pin',K_ACO='bk-aco',K_DISP='bk-disp',K_DN='bk-datos-nino',K_DA='bk-datos-aco';
+const leer=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const guardar=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const disp=()=>{let d=leer(K_DISP);if(!d){d='m'+Math.random().toString(36).slice(2,10);guardar(K_DISP,d)}return d};
+async function srv(fn,extra,rol){
+  if(navigator.onLine===false)throw new Error('Sin señal');
+  const cred=rol==='acopio'?{pin:leer(K_ACO)}:{codigo:leer(K_COD),pin:leer(K_PIN)};
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);let j=null;
+  try{const res=await fetch(API,{method:'POST',redirect:'follow',signal:ctl.signal,body:JSON.stringify(Object.assign({fn,disp:disp()},cred,extra||{}))});j=await res.json()}
+  catch(e){throw new Error('Sin señal')}finally{clearTimeout(t)}
+  if(!j||!j.ok)throw new Error((j&&j.error)||'Error del servidor');
+  return j.r;
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'$'+(Math.round(n*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf=(n,d=1)=>(Math.round(n*10**d)/10**d).toLocaleString('es-MX',{maximumFractionDigits:d});
+const kgf=n=>nf(n)+' kg';
+const qty=(id,v)=>nf(v)+' '+MATS.find(m=>m.id===id).u;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fd=s=>pd(s).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+const r1=n=>Math.round(n*10)/10,r2=n=>Math.round(n*100)/100;
+const icon=(id,sz=24)=>{const m=MATS.find(x=>x.id===id);return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><path d="${m.d}" fill="${m.col}" fill-opacity=".28" stroke="${m.col}" stroke-width="1.7" stroke-linejoin="round"/></svg>`};
+const price=(S,id)=>S.precios[id]??MATS.find(m=>m.id===id).p;
+function pay(S,mats,bono){let t=0;for(const[id,q]of Object.entries(mats))t+=q*price(S,id)*(bono&&id==='pet'?1.5:1);t=r2(t);const k=r2(t*KID);return {t,k,e:r2(t-k)}}
+function seed(){
+  let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
+  const S={v:2,precios:{},cur:'k1',kids:[],tab:'ini'};
+  const mk=(id,n,col,cta,es,weeks,skip,pendLast)=>{
+    const k={id,n,col,cta,es,movs:[],metas:[],quiz:{}};let saldo=0,lastM=-1;const today=new Date();
+    for(let w=weeks;w>=0;w--){
+      if(w>0&&r()<skip)continue;
+      const d=new Date(today);d.setDate(d.getDate()-w*7-1);
+      if(cta&&lastM!==-1&&d.getMonth()!==lastM&&saldo>0){const m=r2(saldo*TASA/1200);saldo+=m;k.movs.push({id:'i'+id+w,t:'int',f:ymd(new Date(d.getFullYear(),d.getMonth(),1)),m,est:'ok'})}
+      lastM=d.getMonth();
+      const mats={pet:r1(1+r()*2.5)};if(r()<.7)mats.carton=r1(.5+r()*2.5);if(r()<.6)mats.papel=r1(.3+r()*1.8);if(r()<.5)mats.alu=r1(.2+r()*.5);if(r()<.35)mats.tetra=r1(.2+r()*.8);if(r()<.2)mats.aceite=r1(.5+r()*1);
+      const bono=w<5&&w>1,p=pay(S,mats,bono);const est=!cta?'alc':(w===0&&pendLast)?'pend':'ok';if(est!=='pend')saldo+=p.k;
+      k.movs.push({id:'d'+id+w,t:'dep',f:ymd(d),mats,m:p.k,e:p.e,bono,est});
+    }
+    S.kids.push(k);return saldo;
+  };
+  const s1=mk('k1','Sofía',ODS[10],'4821','s1',18,.12,true);
+  const s2=mk('k2','Mateo',ODS[14],'1937','s1',10,.25,false);
+  mk('k3','Valeria',ODS[8],null,'s2',5,.1,false);
+  const mf=new Date();mf.setDate(mf.getDate()-20);S.kids[0].movs.push({id:'mx1',t:'match',f:ymd(mf),m:50,est:'ok'});
+  S.kids[0].metas=[{id:'m1',n:'Bicicleta',obj:1200,ap:Math.floor((s1+50)*.45/10)*10},{id:'m2',n:'Libro de dinosaurios',obj:180,ap:Math.min(180,Math.floor(s1*.3/10)*10)}];
+  S.kids[0].quiz={l1:1,l4:1};
+  S.kids[1].metas=[{id:'m3',n:'Balón de fútbol',obj:350,ap:Math.floor(s2*.5/10)*10}];
+  return S;
+}
+let S,AD=null,ocupado=false;
+if(REAL){S={v:2,real:1,precios:{},cur:null,kids:[],tab:'ini',schools:[]};try{const g=JSON.parse(leer(K_DN)||'null');if(g&&g.kids&&g.kids.length&&g.cur===leer(K_COD))S=g}catch(e){}try{AD=JSON.parse(leer(K_DA)||'null')}catch(e){}}
+else{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||S.v!==2)S=seed()}
+const save=()=>{try{localStorage.setItem(REAL?K_DN:KEY,JSON.stringify(S))}catch(e){}};
+const kid=()=>S.kids.find(k=>k.id===S.cur)||S.kids[0];
+const sch=id=>(REAL?S.schools||[]:SCH).find(s=>s.id===id)||{id,n:''};
+function stats(x){
+  const deps=x.movs.filter(m=>m.t==='dep');
+  const saldo=x.movs.filter(m=>m.est!=='pend').reduce((a,m)=>a+m.m,0),pend=x.movs.filter(m=>m.est==='pend').reduce((a,m)=>a+m.m,0);
+  const apart=x.metas.reduce((a,m)=>a+m.ap,0),by={};MATS.forEach(m=>by[m.id]=0);
+  deps.forEach(d=>{for(const[id,q]of Object.entries(d.mats))by[id]+=q});
+  const kg=Object.values(by).reduce((a,b)=>a+b,0);
+  let co2=0,agua=0;MATS.forEach(m=>{co2+=by[m.id]*m.co2;agua+=by[m.id]*m.agua});
+  const dates=deps.map(d=>pd(d.f).getTime()).sort((a,b)=>b-a);let racha=dates.length?1:0;
+  for(let i=1;i<dates.length&&dates[i-1]-dates[i]<=9*864e5;i++)racha++;
+  return {x,saldo,pend,apart,disp:saldo-apart,by,kg,co2,agua,arb:(by.papel+by.carton)*.017,nDep:deps.length,racha,esc:deps.reduce((a,d)=>a+(d.e||0),0)};
+}
+function schools(){if(REAL)return S.schools||[];return SCH.map(s=>{let kg=s.base,f=s.base*3.6*(1-KID);S.kids.filter(k=>k.es===s.id).forEach(k=>{const t=stats(k);kg+=t.kg;f+=t.esc});return {...s,kg,f,pa:kg/s.al}}).sort((a,b)=>b.pa-a.pa)}
+let toastT;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)};
+function qr(code){
+  let s=7;for(const ch of code)s=(s*31+ch.charCodeAt(0))%2147483647;const r=()=>(s=s*16807%2147483647)/2147483647;
+  let c='';for(let y=0;y<21;y++)for(let x=0;x<21;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;if(r()<.5)c+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+  const f=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+  return `<svg class="qr" viewBox="-2 -2 25 25" role="img" aria-label="Código de entrega"><rect x="-2" y="-2" width="25" height="25" fill="#fff"/><g fill="currentColor">${c}${f(0,0)}${f(14,0)}${f(0,14)}</g></svg>`;
+}
+function plant(lv){
+  let leaves='';const n=2+lv*2;
+  for(let i=0;i<n;i++){const y=78-i*(52/n),side=i%2?1:-1,sz=9+lv*1.5-i*.3;leaves+=`<g class="leaf" style="animation-delay:${i*.3}s"><ellipse cx="${46+side*sz*.9}" cy="${y}" rx="${sz}" ry="${sz*.45}" transform="rotate(${side*-28} ${46+side*sz*.9} ${y})" fill="${i%3?ODS[15]:ODS[13]}"/></g>`}
+  const crown=lv>=3?`<circle cx="46" cy="${26-lv*2}" r="${6+lv*2}" fill="${ODS[15]}"/><circle cx="52" cy="${24-lv*2}" r="${4+lv}" fill="${ODS[7]}" opacity=".9"/>`:'';
+  return `<svg viewBox="0 0 92 110" width="92" height="110" aria-hidden="true"><ellipse cx="46" cy="106" rx="30" ry="4" fill="#000" opacity=".1"/><path d="M46 92V${30-lv*3}" stroke="${ODS[13]}" stroke-width="3" stroke-linecap="round"/>${leaves}${crown}<path d="M26 88h40l-5 18H31z" fill="${ODS[9]}"/><path d="M24 84h44v7H24z" fill="${ODS[12]}"/></svg>`;
+}
+const TABI={ini:['Inicio','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],lle:['Llevar','M7 7h10l-2-3M17 17H7l2 3M17 7l3 5-3 5M7 17l-3-5 3-5'],met:['Metas','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'],apr:['Aprende','M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14'],log:['Logros','M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z']};
+let open='',sim={},calc={m:50,t:TASA,n:12};
+$('#ods').innerHTML=Object.values(ODS).map(c=>`<i style="background:${c}"></i>`).join('');
+function render(){
+  syncBar();
+  if(!kid()){$('#hd').innerHTML='';$('#tabs').innerHTML='';$('#scr').innerHTML='<p class="mut" style="padding:24px;text-align:center">Cargando tus datos…</p>';renderAco();return}
+  const k=stats(kid()),x=k.x;
+  $('#hd').innerHTML=`<div class="av" style="background:${x.col}">${esc(x.n[0])}</div><div class="who"><b>Hola, ${esc(x.n)}</b><small>${esc(sch(x.es).n)}</small></div>${S.kids.length>1?`<select id="who" aria-label="Cambiar de niño">${S.kids.map(c=>`<option value="${esc(c.id)}"${c.id===x.id?' selected':''}>${esc(c.n)}</option>`).join('')}</select>`:''}`;
+  $('#tabs').innerHTML=Object.entries(TABI).map(([id,[n,d]])=>`<button data-a="tab" data-t="${id}" aria-current="${S.tab===id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>${n}</button>`).join('');
+  $('#scr').innerHTML=({ini:vIni,lle:vLle,met:vMet,apr:vApr,log:vLog}[S.tab]||vIni)(k);
+  if(S.tab==='ini')watchChart();if(S.tab==='lle')upSim();if(S.tab==='met')upCalc();
+  renderAco();
+}
+function movRow(m){
+  if(m.t==='dep'){const top=Object.keys(m.mats).sort((a,b)=>m.mats[b]*price(S,b)-m.mats[a]*price(S,a))[0];return `<div class="mv"><div class="ic">${icon(top)}</div><div><b>Entrega en acopio</b> ${m.est==='pend'?'<span class="tag">por depositar</span>':''}${m.bono?' <span class="tag">bono PET</span>':''}<div class="mut">${fd(m.f)} · ${kgf(Object.values(m.mats).reduce((a,b)=>a+b,0))} · tu escuela recibió ${fmt(m.e||0)}</div></div><div class="amt">+${fmt(m.m)}</div></div>`}
+  const t=m.t==='match'?['Match de ahorro de la cooperativa','Por conservar tu ahorro']:['Rendimiento de la cooperativa',TASA+' % anual'];
+  return `<div class="mv"><div class="ic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 18l5-5 4 3 7-8M15 8h5v5" fill="none" stroke="${ODS[8]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b>${t[0]}</b><div class="mut">${fd(m.f)} · ${t[1]}</div></div><div class="amt">+${fmt(m.m)}</div></div>`;
+}
+function vIni(k){
+  const x=k.x;let li=0;for(let i=0;i<LEVELS.length;i++)if(k.kg>=LEVELS[i][1])li=i;
+  const nx=LEVELS[li+1],pct=nx?(k.kg-LEVELS[li][1])/(nx[1]-LEVELS[li][1])*100:100;
+  const movs=[...x.movs].sort((a,b)=>b.f.localeCompare(a.f)).slice(0,8),sc=schools();
+  const top=x.cta?`<div class="row"><span>Mi ahorro</span><span>Cooperativa aliada •••• ${esc(x.cta)}</span></div><div class="big">${fmt(k.saldo)}</div><div class="row"><span>Disponible ${fmt(k.disp)}</span><span>En metas ${fmt(k.apart)}</span></div>`
+   :`<div class="row"><span>Mi alcancía Bankids</span><span>1 punto = $1</span></div><div class="big">${nf(k.saldo,2)} puntos</div><div class="bar y" style="margin-top:6px"><i style="width:${Math.min(100,k.saldo/META_CTA*100)}%"></i></div><div class="row" style="margin-top:6px"><span>${k.saldo>=META_CTA?'¡Ya puedes abrir tu cuenta! Pregunta en el acopio.':`Con ${META_CTA} puntos abres tu cuenta en la cooperativa`}</span></div>`;
+  return `<div class="bal">${top}<div class="fig" id="chart"></div>
+  ${k.pend>0?`<div class="pend"><b>${fmt(k.pend)} por depositar.</b> Llegan a tu cuenta en el próximo envío del acopio.</div>`:''}</div>
+  <div class="gc"><img src="logo-green-carson.png" alt="Green Carson Company &amp; Foundation"><div><b>Fundación Green Carson cuida tu ahorro y el planeta contigo</b><span>Tú reciclas, la fundación paga tu material y lo manda a tu cuenta.</span></div></div>
+  <div class="imp">
+   <div class="card" style="--c:${ODS[12]}"><div class="num">${kgf(k.kg)}</div><small>reciclados en total</small></div>
+   <div class="card" style="--c:${ODS[13]}"><div class="num">${Math.round(k.co2)} kg</div><small>de CO₂ que no llegó al aire</small></div>
+   <div class="card" style="--c:${ODS[6]}"><div class="num">${Math.round(k.agua).toLocaleString('es-MX')} L</div><small>de agua cuidada</small></div>
+   <div class="card" style="--c:${ODS[15]}"><div class="num">${nf(k.arb)}</div><small>árboles que no se cortaron</small></div></div>
+  <div class="card"><h3>Reto de escuelas</h3><p class="mut" style="margin:0 0 4px">Kilos por alumno en este ciclo. La escuela que gane recibe un premio del patrocinador.</p>
+   ${sc.map((s,i)=>`<div class="rk ${s.id===x.es?'me':''}"><b>${i+1}. ${esc(s.n)}</b><span class="num" style="font-size:16px">${nf(s.pa,2)} kg</span><div class="bar ${i?'':'y'}"><i style="width:${s.pa/sc[0].pa*100}%;${i?`background:${ODS[16]}`:''}"></i></div></div>`).join('')}
+   <p class="mut" style="margin:8px 0 0">Fondo de tu escuela: <b>${fmt((sc.find(s=>s.id===x.es)||{f:0}).f)}</b>. Se forma con el 30 % de cada entrega.</p></div>
+  <div class="card lvl">${plant(li)}<div><h3>Nivel ${LEVELS[li][0]}</h3><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div><p class="mut">${nx?`Te faltan ${kgf(nx[1]-k.kg)} para ser <b>${nx[0]}</b>.`:'¡Llegaste al nivel más alto!'}</p></div></div>
+  <div class="card"><h3>Movimientos</h3>${movs.map(movRow).join('')}</div>
+  <p class="mut">Los factores de impacto son aproximados y sirven para enseñar.</p>`;
+}
+let roC;
+function watchChart(){const b=$('#chart');if(!b)return;if(roC)roC.disconnect();roC=new ResizeObserver(drawChart);roC.observe(b)}
+function drawChart(){
+  const b=$('#chart');if(!b)return;const W=b.clientWidth,H=b.clientHeight;if(!W)return;
+  const ok=kid().movs.filter(m=>m.est!=='pend').sort((a,c)=>a.f.localeCompare(c.f));if(ok.length<2){b.innerHTML='';return}
+  const t0=pd(ok[0].f).getTime(),t1=Date.now(),pts=[];let v=0;ok.forEach(m=>{v+=m.m;pts.push([pd(m.f).getTime(),v])});
+  const L=4,R=W-4,T=24,B=H-18,X=t=>L+(t-t0)/(t1-t0)*(R-L),Y=y=>B-(y/(v*1.08))*(B-T);
+  let d=`M${L},${B}`,py=B;pts.forEach(([t,y])=>{d+=`H${X(t).toFixed(1)}V${Y(y).toFixed(1)}`;py=Y(y)});d+=`H${R}`;
+  const lab=kid().cta?fmt(v):nf(v,2)+' pts',m0=new Date(t0).toLocaleDateString('es-MX',{month:'short'});
+  b.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="Tu ahorro creció hasta ${lab}"><path d="${d}V${B}H${L}z" fill="#fff" fill-opacity=".16"/><path d="${d}" fill="none" stroke="${ODS[7]}" stroke-width="3" stroke-linejoin="round"/><circle cx="${R}" cy="${py}" r="5" fill="${ODS[7]}"/><text x="${R-8}" y="${py-10}" text-anchor="end" fill="#fff" font-size="14" font-weight="800">${lab}</text><text x="${L}" y="${H-3}" fill="#fff" fill-opacity=".8" font-size="13">${m0}</text><text x="${R}" y="${H-3}" text-anchor="end" fill="#fff" fill-opacity=".8" font-size="13">hoy</text></svg>`;
+}
+function vLle(k){
+  const x=k.x,code=REAL?x.id:`BK-${x.cta||'0000'}-${x.n.slice(0,3).toUpperCase()}`;
+  return `<h2>Llevar al acopio</h2>
+  <div class="card code">${qr(code)}<div><div class="k">${esc(code)}</div><p class="mut">Muestra tu código el «Día de banco». Ahí pesan tu material: el 70 % del pago es para ti y el 30 % para tu escuela.</p></div></div>
+  <div class="card"><h3>¿Cuánto me pagan?</h3><table><thead><tr><th>Material</th><th class="r">Para ti</th><th class="r">Llevas</th></tr></thead><tbody>${MATS.map(m=>`<tr><td><span class="mat">${icon(m.id,22)}${m.n}</span></td><td class="r">${fmt(price(S,m.id)*KID)}/${m.u}</td><td class="r">${qty(m.id,k.by[m.id])}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>¿Cuánto ganaría si llevo…?</h3>${MATS.map(m=>`<div class="sim"><label for="s_${m.id}" class="mat">${icon(m.id,22)}${m.n.split(' ')[0]}</label><input type="range" id="s_${m.id}" data-s="${m.id}" min="0" max="10" step=".5" value="${sim[m.id]||0}"><span id="o_${m.id}"></span></div>`).join('')}
+  <div class="res"><span class="mut" id="simK"></span><span class="big" id="simT"></span></div></div>
+  <div class="card soft"><h3>Reglas del buen reciclador</h3><p style="margin:0">Limpio y seco. Botellas y latas aplastadas. Cada material en su bolsa. El aceite, frío y en botella con tapa. Vidrio no: se rompe y es peligroso.</p></div>`;
+}
+function upSim(){let t=0,co=0,e=0;MATS.forEach(m=>{const v=+(sim[m.id]||0);co+=v*m.co2;t+=v*price(S,m.id)*KID;e+=v*price(S,m.id)*(1-KID);const o=$('#o_'+m.id);if(o)o.textContent=qty(m.id,v)});const a=$('#simT'),b=$('#simK');if(a){a.textContent=fmt(t);b.textContent=`Tu escuela: ${fmt(e)} · ${Math.round(co)} kg de CO₂ evitado`}}
+function vMet(k){
+  const x=k.x;
+  return `<h2>Mis metas</h2><div class="card soft"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Disponible para apartar</b><span class="k" style="color:var(--od)">${fmt(k.disp)}</span></div><p class="mut" style="margin:4px 0 0">Apartar no saca el dinero: solo lo guardas para algo especial.</p></div>
+  ${x.metas.length?'':'<p class="mut">Aún no tienes metas. Crea la primera abajo.</p>'}
+  ${x.metas.map(m=>{const p=Math.min(100,m.ap/m.obj*100),done=m.ap>=m.obj;return `<div class="card meta"><h3><span>${esc(m.n)}</span>${done?'<span class="tag">¡Cumplida!</span>':''}</h3><div class="bar y"><i style="width:${p}%"></i></div><p class="mut" style="margin:6px 0 0">${fmt(m.ap)} de ${fmt(m.obj)}${done?'':` · faltan ${fmt(m.obj-m.ap)}`}</p>
+   <div class="btns"><button class="btn" data-a="ap" data-m="${m.id}" data-n="10" ${k.disp<10||done?'disabled':''}>+ $10</button><button class="btn" data-a="ap" data-m="${m.id}" data-n="50" ${k.disp<50||done?'disabled':''}>+ $50</button><button class="btn o" data-a="ap" data-m="${m.id}" data-n="-${m.ap}" ${m.ap?'':'disabled'}>Regresar</button><button class="btn o" data-a="delm" data-m="${m.id}" aria-label="Borrar meta ${esc(m.n)}">Borrar</button></div></div>`}).join('')}
+  <form class="card" id="newm"><h3>Nueva meta</h3><div class="frm"><label class="fld">¿Para qué ahorras?<input id="mn" maxlength="40" placeholder="Ej. patines" required></label><label class="fld">¿Cuánto cuesta?<input id="mo" type="number" min="10" step="10" inputmode="numeric" placeholder="500" required></label></div><div class="btns"><button class="btn y">Crear meta</button></div></form>
+  <div class="card"><h3>Calculadora del futuro</h3>
+   <div class="sim"><label for="cm">Ahorro al mes</label><input type="range" id="cm" min="10" max="300" step="10" value="${calc.m}"><span id="cmo"></span></div>
+   <div class="sim"><label for="cn">Meses</label><input type="range" id="cn" min="1" max="36" value="${calc.n}"><span id="cno"></span></div>
+   <div class="sim"><label for="ct">Rendimiento anual</label><input type="range" id="ct" min="0" max="10" step=".5" value="${calc.t}"><span id="cto"></span></div>
+   <div class="bar" style="height:18px;margin-top:10px;display:flex"><i id="cba" style="background:var(--n2)"></i><i id="cbi" style="background:var(--y)"></i></div>
+   <div class="res"><span class="mut" id="cres"></span><span class="big" id="ctot"></span></div></div>`;
+}
+function upCalc(){
+  const a=$('#ctot');if(!a)return;const {m,n,t}=calc;let v=0;for(let i=0;i<n;i++)v=(v+m)*(1+t/1200);
+  const ap=m*n,int=v-ap;$('#cmo').textContent=fmt(m);$('#cno').textContent=n;$('#cto').textContent=t+' %';
+  a.textContent=fmt(v);$('#cres').textContent=`Tú pones ${fmt(ap)} y la cooperativa agrega ${fmt(int)}`;
+  $('#cba').style.width=(ap/v*100)+'%';$('#cbi').style.width=(int/v*100)+'%';
+}
+function vApr(k){
+  const q=k.x.quiz;
+  return `<h2>Aprende</h2><p class="mut" style="margin:0">${Object.keys(q).length} de ${LESS.length} lecciones aprobadas</p>${LESS.map(l=>`<div class="card ls" style="--c:${ODS[l.o]}"><h3>${l.t} ${q[l.id]?'<span class="tag">Aprobada</span>':''}</h3><p style="margin:0">${chip(l.o)} <span class="mut">${ODSN[l.o]}</span></p>
+  ${open===l.id?`<p>${l.x}</p><b>${l.q}</b><div class="ops" style="margin-top:8px">${l.a.map((o,i)=>`<button data-a="ans" data-l="${l.id}" data-i="${i}">${o}</button>`).join('')}</div>`:`<div class="btns"><button class="btn ${q[l.id]?'o':''}" data-a="open" data-l="${l.id}">${q[l.id]?'Repasar':'Empezar'}</button></div>`}</div>`).join('')}`;
+}
+function vLog(k){
+  const x=k.x,dep=x.movs.filter(m=>m.t==='dep').length,lit=MYODS.filter(([n,f])=>f(k)).length;
+  return `<h2>Mis logros</h2><div class="bdg">${BADGES.map(([n,d,f])=>{const on=f(k);return `<div class="card ${on?'':'off'}"><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="${on?ODS[7]:'#c9d3dc'}"/><path d="M22 10l3.4 7.2 7.8.9-5.8 5.3 1.6 7.7L22 27.3l-7 3.8 1.6-7.7-5.8-5.3 7.8-.9z" fill="${on?ODS[17]:'#fff'}"/></svg><div><b>${n}</b><small>${on?d:'Por ganar · '+d}</small></div></div>`}).join('')}</div>
+  <div class="card"><h3>Mis Objetivos de Desarrollo Sostenible</h3><p class="mut" style="margin:0 0 10px">Ya ayudas a ${lit} de los ${MYODS.length} ODS de Bankids.</p><div class="odsg">${MYODS.map(([n,f])=>`<div class="${f(k)?'':'off'}" style="background:${ODS[n]};color:${dark(n)?'#0c1b26':'#fff'}"><b>${n}</b>${ODSN[n]}</div>`).join('')}</div></div>
+  <div class="card"><h3>Para papás y tutores</h3><table><tbody>
+   <tr><td>${x.cta?'Cuenta en cooperativa aliada':'Alcancía Bankids'}</td><td class="r">${x.cta?'•••• '+esc(x.cta):'sin cuenta aún'}</td></tr>
+   <tr><td>${x.cta?'Depositado por Bankids':'Puntos acumulados'}</td><td class="r">${fmt(k.saldo)}</td></tr>
+   <tr><td>Por depositar</td><td class="r">${fmt(k.pend)}</td></tr>
+   <tr><td>Aportado a su escuela</td><td class="r">${fmt(k.esc)}</td></tr>
+   <tr><td>Entregas en el acopio</td><td class="r">${dep}</td></tr>
+   <tr><td>Semanas seguidas</td><td class="r">${k.racha}</td></tr></tbody></table>
+   <div class="gc" style="margin:10px 0"><img src="logo-green-carson.png" alt="Green Carson Company &amp; Foundation"><div><b>Bankids es un programa de Fundación Green Carson</b><span>Con escuelas, empresas patrocinadoras y una cooperativa aliada.</span></div></div>
+   <p class="mut">Bankids no guarda dinero: compra el material y deposita el pago en la cuenta de su hijo en la cooperativa aliada. Mientras no tenga cuenta, lo ganado se lleva como puntos patrocinados que pasan a la cuenta al abrirla. La cooperativa agrega $1 por cada $1 que conserve 6 meses, hasta $100 al año. El saldo oficial siempre es el de la cooperativa.</p></div>`;
+}
+let acoK=null,acoKg={},bono=false;
+function acoData(){
+  if(REAL)return AD;
+  const today=ymd(new Date());
+  const ninos=S.kids.map(c=>({id:c.id,n:c.n,esn:sch(c.es).n,cta:c.cta,alc:c.cta?0:stats(c).saldo}));
+  return {ninos,
+    pend:S.kids.flatMap(c=>c.movs.filter(m=>m.est==='pend').map(m=>({id:m.id,n:c.n,f:m.f,m:m.m}))),
+    hoy:S.kids.flatMap(c=>c.movs.filter(m=>m.t==='dep'&&m.f===today).map(m=>({n:c.n,kg:Object.values(m.mats).reduce((x,y)=>x+y,0),t:m.m+(m.e||0)}))),
+    listos:ninos.filter(c=>!c.cta&&c.alc>=META_CTA)};
+}
+function renderAco(){
+  const A=acoData();
+  if(!A){$('#aco').innerHTML='<header><h2>Centro de acopio · Día de banco</h2><p class="mut">Entra con el PIN del acopio para ver y registrar entregas.</p></header>';return}
+  if(!acoK||!A.ninos.some(c=>c.id===acoK))acoK=(A.ninos[0]||{}).id;
+  const tp=A.pend.reduce((x,p)=>x+p.m,0);
+  $('#aco').innerHTML=`<header><h2>Centro de acopio · Día de banco</h2><p class="mut" style="margin:4px 0 0">Pesa el material de cada niño, registra la entrega y ${REAL?'marca los depósitos que ya hiciste':'envía los depósitos por lote'}. El pago se reparte 70 % al niño y 30 % a su escuela.</p></header>
+  <div class="two"><form class="ticket" id="ent"><h3>Nueva entrega</h3>
+   <label class="fld">Niño (busca por nombre o código)<select id="ak">${A.ninos.map(c=>`<option value="${esc(c.id)}"${c.id===acoK?' selected':''}>${esc(c.n)} · ${esc(c.esn)}${REAL?' · '+esc(c.id):''}</option>`).join('')}</select></label>
+   <table><thead><tr><th>Material</th><th class="r">Precio</th><th class="r" style="width:96px">Cantidad</th><th class="r">Pago</th></tr></thead><tbody>${MATS.map(m=>`<tr><td><span class="mat">${icon(m.id,22)}${m.n}</span></td><td class="r">${fmt(price(S,m.id))}/${m.u}</td><td><input class="kg" type="number" min="0" step=".1" inputmode="decimal" id="kg_${m.id}" data-kg="${m.id}" value="${acoKg[m.id]||''}" placeholder="0" aria-label="${m.u==='L'?'Litros':'Kilos'} de ${m.n}"></td><td class="r" id="pp_${m.id}"></td></tr>`).join('')}</tbody></table>
+   <label class="chk"><input type="checkbox" id="bono" ${bono?'checked':''}>Reto del mes: +50 % en PET (patrocinador)</label>
+   <div class="tot"><span id="tk">0 kg</span><span class="big" id="tt">$0.00</span></div>
+   <div class="split"><span id="spK">Niño: $0.00</span><span id="spE">Escuela: $0.00</span></div>
+   <div class="btns"><button class="btn c" id="reg">Registrar entrega</button><button type="button" class="btn o" data-a="clr">Limpiar</button></div></form>
+  <div style="display:grid;gap:16px;align-content:start">
+   <div class="ticket"><h3>Lote por depositar</h3>${A.pend.length?`<table><tbody>${A.pend.map(p=>`<tr><td>${esc(p.n)}</td><td class="mut">${fd(p.f)}</td><td class="r">${fmt(p.m)}</td></tr>`).join('')}</tbody></table>`:'<p class="mut" style="margin:0">No hay depósitos pendientes.</p>'}
+    <div class="res" style="margin:0"><b>${A.pend.length} pago${A.pend.length===1?'':'s'}</b><span class="k">${fmt(tp)}</span></div>
+    <button class="btn" data-a="lote" ${A.pend.length?'':'disabled'}>${REAL?'Marcar lote como depositado':'Enviar lote por SPEI (simulado)'}</button>
+    <p class="mut" style="margin:0">${REAL?'Primero haz las transferencias en el portal de la cooperativa; después márcalas aquí. El detalle queda en la pestaña «Entregas» de la hoja.':'Solo niños con cuenta. Juntar los pagos en un lote ahorra comisiones con montos chicos.'}</p></div>
+   <div class="ticket"><h3>Listos para abrir cuenta</h3>${A.listos.length?A.listos.map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>${esc(c.n)}</b> · ${nf(c.alc,2)} puntos</span>${REAL?`<input class="kg" id="cta_${esc(c.id)}" inputmode="numeric" maxlength="4" placeholder="Últimos 4" aria-label="Últimos 4 dígitos de la cuenta de ${esc(c.n)}" style="width:120px">`:''}<button class="btn y" data-a="cer" data-k="${esc(c.id)}">Ceremonia: abrir cuenta</button></div>`).join(''):`<p class="mut" style="margin:0">Nadie ha llegado a ${META_CTA} puntos todavía.</p>`}</div>
+   <div class="ticket"><h3>Entregas de hoy</h3>${A.hoy.length?`<table><tbody>${A.hoy.map(p=>`<tr><td>${esc(p.n)}</td><td class="r">${kgf(p.kg)}</td><td class="r">${fmt(p.t)}</td></tr>`).join('')}</tbody></table>`:'<p class="mut" style="margin:0">Todavía no hay entregas hoy.</p>'}</div>
+   <div class="ticket"><h3>Fin de mes</h3><p class="mut" style="margin:0">${REAL?'Registra el rendimiento de la cooperativa':'Simula el rendimiento de la cooperativa aliada'} (${TASA} % anual, ejemplo) sobre el saldo de cada niño con cuenta.${REAL?' Se aplica una vez por mes.':''}</p>${REAL?'<label class="fld">PIN de administración<input id="admpin" type="password" inputmode="numeric" maxlength="8"></label>':''}<button class="btn o" data-a="int">${REAL?'Aplicar rendimiento del mes':'Simular rendimiento del mes'}</button>
+    ${REAL?'<p class="mut" style="margin:0">Los precios se cambian en la pestaña «Precios» de la hoja.</p>':`<details><summary>Precios de compra</summary><div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(9em,1fr))">${MATS.map(m=>`<label class="fld">${m.n} ($/${m.u})<input type="number" min="0" step=".1" data-pr="${m.id}" value="${price(S,m.id)}"></label>`).join('')}</div></details>`}</div>
+  </div></div>`;
+  upAco();
+}
+function upAco(){
+  let kg=0,t=0;MATS.forEach(m=>{const v=+(acoKg[m.id]||0);kg+=v;const p=v*price(S,m.id)*(bono&&m.id==='pet'?1.5:1);t+=p;const e=$('#pp_'+m.id);if(e)e.textContent=v?fmt(p):''});
+  $('#tk').textContent=kgf(kg)+' en total';$('#tt').textContent=fmt(t);$('#spK').textContent='Niño (70 %): '+fmt(t*KID);$('#spE').textContent='Escuela (30 %): '+fmt(t*(1-KID));$('#reg').disabled=!kg;
+}
+function aplicaNino(r){S.kids=[r.nino];S.cur=r.nino.id;S.precios=r.precios||{};S.schools=r.escuelas||[];S.gen=r.generado;save()}
+function aplicaAco(r){AD=r;S.precios=r.precios||S.precios;S.gen=S.gen||r.generado;guardar(K_DA,JSON.stringify(r))}
+function syncBar(){
+  if(!REAL)return;
+  $('.seg').hidden=!(location.hash==='#acopio'||leer(K_ACO));
+  $('#note').innerHTML=`<span>${S.gen||(AD&&AD.generado)?'Actualizado '+esc(S.gen||AD.generado):'Sin datos todavía'}</span><button data-a="recargar">Actualizar</button><button data-a="salir">Salir</button>`;
+}
+function errorSrv(e,rol){
+  const m=e.message||String(e);
+  if(/administración/.test(m)){toast(m);return}
+  if(/PIN|intentos|Código/.test(m)){if(rol==='acopio')guardar(K_ACO,null);else{guardar(K_PIN,null)}showLogin(rol||'nino',m)}
+  else toast(m==='Sin señal'?'Sin señal: muestro lo último guardado':'No se pudo: '+m);
+}
+async function hacer(fn,extra,rol,ok){
+  if(ocupado)return false;ocupado=true;toast('Guardando…');
+  try{const r=await srv(fn,extra,rol);if(rol==='acopio')aplicaAco(r);else aplicaNino(r);render();if(ok)toast(typeof ok==='function'?ok(r):ok);return true}
+  catch(e){errorSrv(e,rol);return false}finally{ocupado=false}
+}
+async function cargarTodo(forzar){
+  if(!REAL)return;
+  const v=document.body.dataset.v;
+  if(leer(K_COD)&&leer(K_PIN)){try{aplicaNino(await srv('nino',{forzar:!!forzar}));render()}catch(e){errorSrv(e,'nino')}}
+  else if(v==='nino')showLogin('nino');
+  if(leer(K_ACO)){try{aplicaAco(await srv('acopio',{forzar:!!forzar},'acopio'));render()}catch(e){errorSrv(e,'acopio')}}
+  else if(v==='acopio')showLogin('acopio');
+}
+let loginRol='nino';
+function showLogin(rol,msg){
+  loginRol=rol;$('#login').hidden=false;$('#lcod').hidden=rol==='acopio';
+  $('#ltit').textContent=rol==='acopio'?'Centro de acopio':'Entra a Bankids';
+  $('#lnota').textContent=rol==='acopio'?'Escribe el PIN del acopio. Solo se pide una vez en este equipo.':'Escribe tu código y tu PIN. Te los da tu escuela y solo se piden una vez en este celular.';
+  $('#lmsg').textContent=msg||'';$('#lp').value='';
+  const c=$('#lcancel');c.hidden=!(rol==='acopio'||leer(K_ACO));c.textContent=rol==='acopio'?'Volver a la app del niño':'Ir al centro de acopio';
+  setTimeout(()=>(rol==='acopio'?$('#lp'):$('#lc')).focus(),60);
+}
+function setView(v){document.body.dataset.v=v;$('#vNino').setAttribute('aria-pressed',v==='nino');$('#vAco').setAttribute('aria-pressed',v==='acopio')}
+const route=()=>{const v=location.hash==='#acopio'?'acopio':'nino';setView(v);if(REAL){$('#login').hidden=true;if(v==='acopio'&&!leer(K_ACO))showLogin('acopio');if(v==='nino'&&!leer(K_PIN))showLogin('nino');syncBar()}};
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,x=kid();
+  if(a==='lcancel'){location.hash=loginRol==='acopio'?'':'acopio';route();return}
+  if(a==='recargar'){toast('Actualizando…');cargarTodo(true);return}
+  if(a==='salir'){[K_COD,K_PIN,K_ACO,K_DN,K_DA].forEach(k=>guardar(k,null));location.hash='';location.reload();return}
+  if(REAL&&['ap','delm','lote','cer','int'].includes(a)){
+    if(a==='ap'){const n=+b.dataset.n;hacer('meta',{accion:'apartar',id:b.dataset.m,monto:n},'nino',n>0?'Dinero apartado':'Dinero regresado')}
+    if(a==='delm')hacer('meta',{accion:'borrar',id:b.dataset.m},'nino','Meta borrada; su dinero quedó disponible');
+    if(a==='lote')hacer('lote',{},'acopio',r=>`Lote ${r.hecho.lote||''}: ${r.hecho.n} depósitos por ${fmt(r.hecho.total)}`);
+    if(a==='cer'){const i=document.getElementById('cta_'+b.dataset.k);hacer('ceremonia',{codigo:b.dataset.k,cuenta:i?i.value:''},'acopio',r=>`¡${r.hecho.nino} ya tiene cuenta! Sus puntos salen en el próximo lote`)}
+    if(a==='int'){const i=$('#admpin');hacer('rendimiento',{admin:i?i.value:''},'acopio',r=>r.hecho.n?`Rendimiento aplicado a ${r.hecho.n} niños: ${fmt(r.hecho.total)}`:'Este mes ya estaba aplicado')}
+    return;
+  }
+  if(a==='view'){location.hash=b.dataset.v==='acopio'?'acopio':'';route();window.scrollTo(0,0)}
+  if(a==='tab'){S.tab=b.dataset.t;open='';save();render();$('#scr').scrollTop=0}
+  if(a==='reset'){S=seed();save();acoKg={};render();toast('Demo reiniciada')}
+  if(a==='ap'){const m=x.metas.find(q=>q.id===b.dataset.m),n=+b.dataset.n,k=stats(x);if(n>0&&n>k.disp)return;m.ap=Math.max(0,Math.min(m.obj,m.ap+n));save();render();if(m.ap>=m.obj&&n>0)toast(`¡Meta cumplida: ${m.n}!`)}
+  if(a==='delm'){const m=x.metas.find(q=>q.id===b.dataset.m);x.metas=x.metas.filter(q=>q!==m);save();render();toast(`Meta «${m.n}» borrada; su dinero quedó disponible`)}
+  if(a==='open'){open=b.dataset.l;render()}
+  if(a==='ans'){const l=LESS.find(q=>q.id===b.dataset.l),i=+b.dataset.i;if(i===l.k){b.classList.add('ok');const nw=!x.quiz[l.id];x.quiz[l.id]=1;save();if(REAL&&nw)srv('leccion',{id:l.id}).then(aplicaNino).catch(()=>{});toast(nw?'¡Correcto! Lección aprobada':'¡Correcto!');setTimeout(()=>{open='';render()},900)}else{b.classList.add('no');toast('Casi. Lee otra vez y vuelve a intentar')}}
+  if(a==='clr'){acoKg={};bono=false;renderAco()}
+  if(a==='lote'){let n=0,t=0;S.kids.forEach(c=>c.movs.forEach(m=>{if(m.est==='pend'){m.est='ok';n++;t+=m.m}}));save();render();toast(`Lote enviado: ${n} depósitos por ${fmt(t)}`)}
+  if(a==='cer'){const c=S.kids.find(q=>q.id===b.dataset.k);c.cta=String(1000+Math.floor(Math.random()*9000));c.movs.forEach(m=>{if(m.est==='alc')m.est='ok'});save();render();toast(`¡${c.n} ya tiene su cuenta! Sus puntos pasaron a la cooperativa`)}
+  if(a==='int'){const f=ymd(new Date());let t=0;S.kids.filter(c=>c.cta).forEach(c=>{const m=r2(stats(c).saldo*TASA/1200);if(m>0){c.movs.push({id:'i'+Date.now()+c.id,t:'int',f,m,est:'ok'});t+=m}});save();render();toast(`Rendimiento aplicado: ${fmt(t)} en total`)}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.s){sim[t.dataset.s]=+t.value;upSim()}
+  if(t.id==='cm'||t.id==='cn'||t.id==='ct'){calc={m:+$('#cm').value,n:+$('#cn').value,t:+$('#ct').value};upCalc()}
+  if(t.dataset.kg){acoKg[t.dataset.kg]=Math.max(0,+t.value||0);upAco()}
+  if(t.id==='bono'){bono=t.checked;upAco()}
+  if(t.dataset.pr){S.precios[t.dataset.pr]=Math.max(0,+t.value||0);save();upAco()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='who'){S.cur=t.value;open='';save();render()}
+  if(t.id==='ak'){acoK=t.value}
+  if(t.dataset.pr)render();
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='lform'){
+    const p=$('#lp').value.trim(),c=$('#lc').value.trim().toUpperCase(),rol=loginRol;
+    if(!p||(rol==='nino'&&!c)){$('#lmsg').textContent='Completa los datos.';return}
+    $('#lbtn').disabled=true;$('#lmsg').textContent='Revisando…';
+    if(rol==='acopio')guardar(K_ACO,p);else{guardar(K_COD,c);guardar(K_PIN,p)}
+    srv('entrar',{rol},rol).then(()=>{$('#login').hidden=true;cargarTodo()}).catch(e=>{if(rol==='acopio')guardar(K_ACO,null);else guardar(K_PIN,null);$('#lmsg').textContent=e.message==='Sin señal'?'Sin señal. Intenta de nuevo con internet.':e.message}).finally(()=>{$('#lbtn').disabled=false});
+    return;
+  }
+  if(REAL&&f.id==='newm'){const n=$('#mn').value.trim(),o=+$('#mo').value;if(n&&o>0)hacer('meta',{accion:'nueva',n,obj:o},'nino','Meta creada');return}
+  if(REAL&&f.id==='ent'){const mats={};MATS.forEach(m=>{const v=r1(+(acoKg[m.id]||0));if(v>0)mats[m.id]=v});if(!Object.keys(mats).length)return;
+    hacer('entrega',{codigo:acoK,mats,bono},'acopio',r=>`Entrega de ${r.hecho.nino}: ${fmt(r.hecho.k)} para ${r.hecho.cuenta?'su cuenta':'su alcancía'} y ${fmt(r.hecho.e)} para su escuela`).then(ok=>{if(ok){acoKg={};renderAco()}});return}
+  if(f.id==='newm'){const n=$('#mn').value.trim(),o=+$('#mo').value;if(!n||!(o>0))return;kid().metas.push({id:'m'+Date.now(),n,obj:o,ap:0});save();render();toast('Meta creada')}
+  if(f.id==='ent'){const mats={};MATS.forEach(m=>{const v=r1(+(acoKg[m.id]||0));if(v>0)mats[m.id]=v});if(!Object.keys(mats).length)return;
+    const c=S.kids.find(q=>q.id===acoK),p=pay(S,mats,bono);c.movs.push({id:'d'+Date.now(),t:'dep',f:ymd(new Date()),mats,m:p.k,e:p.e,bono,est:c.cta?'pend':'alc'});acoKg={};save();render();toast(`Entrega de ${c.n}: ${fmt(p.k)} para ${c.cta?'su cuenta':'su alcancía'} y ${fmt(p.e)} para su escuela`)}
+});
+route();render();cargarTodo();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body></html>
