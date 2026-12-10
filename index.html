@@ -95,6 +95,15 @@ input[type=range]{accent-color:var(--n2);width:100%;height:32px}
 .fld input,.fld select{font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);width:100%}
 .frm{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:end}
 .ls{border-left:6px solid var(--c)}
+.cc{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:center}.cc svg{width:100%;height:auto;display:block;border-radius:12px}
+.cu{position:fixed;inset:0;z-index:30;background:rgba(8,21,32,.9);display:flex;align-items:center;justify-content:center;padding:10px}
+.cubox{width:100%;max-width:560px;max-height:100%;overflow:auto;background:var(--card);border-radius:22px;padding:14px;display:grid;gap:10px}
+.cuhd{display:flex;justify-content:space-between;align-items:center;gap:10px}.cuhd b{font:800 19px/1.2 "Baloo 2",sans-serif}
+.cux{border:0;background:var(--soft);color:var(--ink);border-radius:50%;width:42px;height:42px;font-size:18px;font-weight:800;flex:none}
+#cust svg{width:100%;height:auto;display:block;border-radius:16px}
+.cutx{margin:0;font-size:18px;line-height:1.45;min-height:3em}
+.cunav{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cudots{display:flex;gap:5px}.cudots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.cudots i.on{background:var(--y)}
 .ls p{margin:4px 0 8px}
 .ops{display:grid;gap:6px}.ops button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:44px;font-weight:700}
 .ops button.ok{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,var(--card))}.ops button.no{border-color:var(--o)}
@@ -119,7 +128,7 @@ input[type=range]{accent-color:var(--n2);width:100%;height:32px}
 .tot .big{font-size:44px;margin:0}
 .split{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:15px}
 details summary{cursor:pointer;font-weight:800;padding:6px 0}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#0c2233;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;transition:.25s;z-index:9;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#0c2233;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;transition:.25s;z-index:40;max-width:90vw}
 #toast.on{transform:translate(-50%,0);opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}.leaf{animation:none!important}}
 .leaf{transform-origin:50% 100%;animation:sway 4s ease-in-out infinite}
@@ -152,6 +161,15 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
   <section id="aco" class="desk" aria-label="Centro de acopio"></section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
+<section class="cu" id="cu" hidden role="dialog" aria-modal="true" aria-labelledby="cut">
+  <div class="cubox">
+    <div class="cuhd"><b id="cut"></b><button class="cux" data-a="cux" aria-label="Cerrar cuento">✕</button></div>
+    <div id="cust"></div>
+    <p class="cutx" id="cutx" aria-live="polite"></p>
+    <div id="cuq"></div>
+    <div class="cunav"><button class="btn o" id="cuprev" data-a="cuprev">◀ Atrás</button><span class="cudots" id="cudots"></span><button class="btn o" id="cuvoz" data-a="cuvoz" aria-pressed="false">🔊 Escuchar</button><button class="btn" id="cunext" data-a="cunext">Siguiente ▶</button></div>
+  </div>
+</section>
 <section class="login" id="login" hidden>
   <form class="lbox" id="lform" autocomplete="off">
     <img class="logo" src="logo-green-carson.png" alt="Green Carson Company &amp; Foundation">
@@ -369,7 +387,9 @@ function upCalc(){
 }
 function vApr(k){
   const q=k.x.quiz;
-  return `<h2>Aprende</h2><p class="mut" style="margin:0">${Object.keys(q).length} de ${LESS.length} lecciones aprobadas</p>${LESS.map(l=>`<div class="card ls" style="--c:${ODS[l.o]}"><h3>${l.t} ${q[l.id]?'<span class="tag">Aprobada</span>':''}</h3><p style="margin:0">${chip(l.o)} <span class="mut">${ODSN[l.o]}</span></p>
+  const cs=window.CUENTOS;if(!cs)cargaCuentos();
+  return `<h2>Aprende</h2><h3 style="margin:0">Cuentos animados</h3>${cs?cs.map(c=>`<div class="card ls cc" style="--c:${ODS[c.o]}"><div>${c.thumb}</div><div><h3 style="margin:0 0 4px">${esc(c.t)} ${q[c.id]?'<span class="tag">Leído</span>':''}</h3><p class="mut" style="margin:0 0 8px">${esc(c.d)}</p><button class="btn ${q[c.id]?'o':''}" data-a="cuento" data-c="${c.id}">${q[c.id]?'Leer otra vez':'Leer cuento'}</button></div></div>`).join(''):'<p class="mut" style="margin:0">Cargando cuentos…</p>'}
+  <h3 style="margin:0">Lecciones</h3><p class="mut" style="margin:0">${LESS.filter(l=>q[l.id]).length} de ${LESS.length} lecciones aprobadas</p>${LESS.map(l=>`<div class="card ls" style="--c:${ODS[l.o]}"><h3>${l.t} ${q[l.id]?'<span class="tag">Aprobada</span>':''}</h3><p style="margin:0">${chip(l.o)} <span class="mut">${ODSN[l.o]}</span></p>
   ${open===l.id?`<p>${l.x}</p><b>${l.q}</b><div class="ops" style="margin-top:8px">${l.a.map((o,i)=>`<button data-a="ans" data-l="${l.id}" data-i="${i}">${o}</button>`).join('')}</div>`:`<div class="btns"><button class="btn ${q[l.id]?'o':''}" data-a="open" data-l="${l.id}">${q[l.id]?'Repasar':'Empezar'}</button></div>`}</div>`).join('')}`;
 }
 function vLog(k){
@@ -460,11 +480,39 @@ function showLogin(rol,msg){
   const c=$('#lcancel');c.hidden=!(rol==='acopio'||leer(K_ACO));c.textContent=rol==='acopio'?'Volver a la app del niño':'Ir al centro de acopio';
   setTimeout(()=>(rol==='acopio'?$('#lp'):$('#lc')).focus(),60);
 }
+let CU=null;
+function cargaCuentos(){if(window.CUENTOS||cargaCuentos.va)return;cargaCuentos.va=1;const sc=document.createElement('script');sc.src='cuentos.js';sc.onload=()=>{if(S.tab==='apr')render()};sc.onerror=()=>{cargaCuentos.va=0;toast('No se pudieron cargar los cuentos. Revisa tu señal.')};document.head.appendChild(sc)}
+const hayVoz='speechSynthesis' in window;
+function callar(){try{speechSynthesis.cancel()}catch(e){}}
+function hablar(t){if(!hayVoz)return;try{callar();const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();u.lang='es-MX';u.rate=.95;const v=vs.find(v=>/^es[-_]MX/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function verCuento(){
+  const c=CU.c,i=CU.i,fin=i>=c.esc.length,e=fin?c.fin:c.esc[i];
+  $('#cut').textContent=c.t;$('#cust').innerHTML=e.svg;$('#cutx').textContent=fin?c.q:e.txt;
+  $('#cuq').innerHTML=fin?`<div class="ops">${c.a.map((o,j)=>`<button data-a="cuans" data-i="${j}">${esc(o)}</button>`).join('')}</div>`:'';
+  $('#cudots').innerHTML=[...c.esc,0].map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
+  $('#cuprev').disabled=i===0;$('#cunext').hidden=fin;$('#cuvoz').hidden=!hayVoz;
+  $('#cuvoz').setAttribute('aria-pressed',CU.voz);$('#cuvoz').textContent=CU.voz?'🔇 Silencio':'🔊 Escuchar';
+  if(CU.voz)hablar($('#cutx').textContent);
+}
+function abrirCuento(id){const c=(window.CUENTOS||[]).find(c=>c.id===id);if(!c)return;CU={c,i:0,voz:false};$('#cu').hidden=false;document.body.style.overflow='hidden';verCuento();$('#cunext').focus()}
+function cerrarCuento(){callar();CU=null;$('#cu').hidden=true;document.body.style.overflow='';render()}
+document.addEventListener('keydown',e=>{if(!CU)return;if(e.key==='Escape')cerrarCuento();if(e.key==='ArrowRight'&&CU.i<CU.c.esc.length){CU.i++;verCuento()}if(e.key==='ArrowLeft'&&CU.i>0){CU.i--;verCuento()}});
 function setView(v){document.body.dataset.v=v;$('#vNino').setAttribute('aria-pressed',v==='nino');$('#vAco').setAttribute('aria-pressed',v==='acopio')}
 const route=()=>{const v=location.hash==='#acopio'?'acopio':'nino';setView(v);if(REAL){$('#login').hidden=true;if(v==='acopio'&&!leer(K_ACO))showLogin('acopio');if(v==='nino'&&!leer(K_PIN))showLogin('nino');syncBar()}};
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,x=kid();
+  if(a==='cuento'){abrirCuento(b.dataset.c);return}
+  if(a==='cux'){cerrarCuento();return}
+  if(a==='cunext'&&CU){CU.i++;verCuento();return}
+  if(a==='cuprev'&&CU){CU.i--;verCuento();return}
+  if(a==='cuvoz'&&CU){CU.voz=!CU.voz;if(!CU.voz)callar();verCuento();return}
+  if(a==='cuans'&&CU){const c=CU.c,j=+b.dataset.i;
+    if(j===c.k){b.classList.add('ok');const nw=!x.quiz[c.id];x.quiz[c.id]=1;save();if(REAL&&nw)srv('leccion',{id:c.id}).then(aplicaNino).catch(()=>{});
+      $('#cutx').textContent='¡Muy bien! '+c.bien;if(CU.voz)hablar($('#cutx').textContent);toast(nw?'¡Cuento terminado! Ganaste tu lección':'¡Correcto!');
+      $('#cuq').innerHTML='<div class="btns"><button class="btn y" data-a="cux">¡Terminar!</button></div>'}
+    else{b.classList.add('no');toast('Casi. Piensa en lo que hizo Ana con Peti')}
+    return}
   if(a==='lcancel'){location.hash=loginRol==='acopio'?'':'acopio';route();return}
   if(a==='recargar'){toast('Actualizando…');cargarTodo(true);return}
   if(a==='salir'){[K_COD,K_PIN,K_ACO,K_DN,K_DA].forEach(k=>guardar(k,null));location.hash='';location.reload();return}
