@@ -50,7 +50,7 @@
   const ana = (x, y, o = {}) => `<g transform="translate(${x} ${y})"><g class="${o.c || ''}">
 <rect x="-9" y="-20" width="6" height="20" rx="3" fill="#19486A"/><rect x="3" y="-20" width="6" height="20" rx="3" fill="#19486A"/>
 <path d="M-9 -46l-12 16" stroke="#E7B48C" stroke-width="5" stroke-linecap="round"/>
-${o.saluda ? '<g class="cu-wavehand" transform="translate(9 -46)"><path d="M0 0l12-16" stroke="#E7B48C" stroke-width="5" stroke-linecap="round"/></g>' : '<path d="M9 -46l12 16" stroke="#E7B48C" stroke-width="5" stroke-linecap="round"/>'}
+${o.saluda ? '<g transform="translate(9 -46)"><g class="cu-wavehand"><path d="M0 0l12-16" stroke="#E7B48C" stroke-width="5" stroke-linecap="round"/></g></g>' : '<path d="M9 -46l12 16" stroke="#E7B48C" stroke-width="5" stroke-linecap="round"/>'}
 <path d="M-15 -18h30l-6-32h-18z" fill="#DD1367"/>
 <circle cx="0" cy="-64" r="15" fill="#E7B48C"/>
 <path d="M-15 -66a15 15 0 0 1 30 0q-8-8-15-6q-7-2-15 6z" fill="#4A2C1A"/><circle cx="16" cy="-72" r="6" fill="#4A2C1A"/>
@@ -175,7 +175,7 @@ ${peti(100, 170, { c: 'cu-bob' })}${ana(170, 170, { saluda: 1 })}${moni(236, 140
   const beto = (x, y, o = {}) => `<g transform="translate(${x} ${y})"><g class="${o.c || ''}"${delay(o.d)}>
 <rect x="-9" y="-20" width="6" height="20" rx="3" fill="#3F7E44"/><rect x="3" y="-20" width="6" height="20" rx="3" fill="#3F7E44"/>
 <path d="M-9 -46l-12 16" stroke="#C68B59" stroke-width="5" stroke-linecap="round"/>
-${o.saluda ? '<g class="cu-wavehand" transform="translate(9 -46)"><path d="M0 0l12-16" stroke="#C68B59" stroke-width="5" stroke-linecap="round"/></g>' : '<path d="M9 -46l12 16" stroke="#C68B59" stroke-width="5" stroke-linecap="round"/>'}
+${o.saluda ? '<g transform="translate(9 -46)"><g class="cu-wavehand"><path d="M0 0l12-16" stroke="#C68B59" stroke-width="5" stroke-linecap="round"/></g></g>' : '<path d="M9 -46l12 16" stroke="#C68B59" stroke-width="5" stroke-linecap="round"/>'}
 <path d="M-13 -18h26l-3-32h-20z" fill="#0A97D9"/><path d="M-6 -50l6 8l6-8" fill="#fff"/>
 <circle cx="0" cy="-64" r="15" fill="#C68B59"/>
 <path d="M-15 -64a15 15 0 0 1 30 0q-5-7-10-5q-5-6-10-1q-6-3-10 6z" fill="#2B1A10"/>
